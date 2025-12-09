@@ -5,29 +5,48 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollAnimations();
 });
 
-// Custom Cursor
+// Custom Cursor - Optimized
 function initCursor() {
     const cursor = document.querySelector('#cursor-follower');
-
     if (!cursor) return;
 
+    let mouseX = 0;
+    let mouseY = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+
+    // Track mouse position
     document.addEventListener('mousemove', (e) => {
-        cursor.style.left = e.clientX + 'px';
-        cursor.style.top = e.clientY + 'px';
+        mouseX = e.clientX;
+        mouseY = e.clientY;
     });
 
-    // Hover effects
-    const interactiveElements = document.querySelectorAll('a, button, .card');
+    // Smooth animation loop
+    function animate() {
+        // Linear interpolation for smooth lag
+        const speed = 0.2;
+        cursorX += (mouseX - cursorX) * speed;
+        cursorY += (mouseY - cursorY) * speed;
+
+        // Use translate3d for GPU acceleration
+        cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+
+        requestAnimationFrame(animate);
+    }
+
+    // Start animation loop
+    animate();
+
+    // Hover effects management
+    const interactiveElements = document.querySelectorAll('a, button, .card, .project-card, .stat-card');
 
     interactiveElements.forEach(el => {
         el.addEventListener('mouseenter', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
-            cursor.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            cursor.classList.add('active');
         });
 
         el.addEventListener('mouseleave', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
-            cursor.style.backgroundColor = 'transparent';
+            cursor.classList.remove('active');
         });
     });
 }
@@ -36,7 +55,8 @@ function initCursor() {
 function initScrollAnimations() {
     const observerOptions = {
         threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
+        // Remove negative rootMargin to fix "flicker" at edges
+        rootMargin: '0px'
     };
 
     const observer = new IntersectionObserver((entries) => {

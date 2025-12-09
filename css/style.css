@@ -58,14 +58,27 @@ ul {
 /* Custom Cursor */
 #cursor-follower {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 20px;
     height: 20px;
     border: 1px solid hsl(var(--text-main));
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease;
+    /* Initial OFF-SCREEN position to avoid top-left flicker on load */
+    transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+    /* Hint for browser optimization */
+}
+
+/* Cursor Active State (Hover) */
+#cursor-follower.active {
+    width: 50px;
+    height: 50px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: transparent;
 }
 
 body:hover #cursor-follower {
@@ -90,8 +103,12 @@ body:hover #cursor-follower {
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    background: linear-gradient(to bottom, hsl(var(--bg-dark) / 0.8), transparent);
-    backdrop-filter: blur(10px);
+    background: linear-gradient(to bottom, hsl(var(--bg-dark) / 0.9), transparent);
+    /* backdrop-filter can cause lag on non-optimized devices, reduced intensity */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    will-change: transform;
+    /* Fix repaint */
 }
 
 .logo {
